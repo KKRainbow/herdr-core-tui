@@ -24,7 +24,7 @@ impl Workspace {
             self.geometry(area);
         }
         if self.presented.area != area {
-            screen.clear()?;
+            screen.backend_mut().clear()?;
             self.presented = Buffer::empty(area);
         }
         let mut next = Buffer::empty(area);
@@ -461,7 +461,6 @@ fn present<'a>(
     updates: impl Iterator<Item = (u16, u16, &'a Cell)>,
     cursor: Option<(u16, u16)>,
 ) -> io::Result<()> {
-    use ratatui::backend::Backend;
     let backend = screen.backend_mut();
     crossterm::queue!(backend, crossterm::terminal::BeginSynchronizedUpdate)?;
     backend.draw(updates)?;

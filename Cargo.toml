@@ -19,7 +19,7 @@ rust-version = "1.89"
 herdr-client-lib = { git = "https://github.com/nick1udwig/herdr-client-lib.git", rev = "60a1bed82b92e4bbc537b7cffef771ed1912e54f" }
 ghostty-sys = { path = "crates/ghostty-sys" }
 crossterm = { version = "0.29", features = ["event-stream"] }
-ratatui = "0.29"
+ratatui = { git = "https://github.com/ratatui/ratatui.git", rev = "67019321ab6aa49896708e203d6723dc592c0cdd", default-features = false, features = ["crossterm_0_29", "layout-cache", "underline-color"] }
 tokio = { version = "1", features = ["rt", "macros", "time", "signal", "net"] }
 futures-util = "0.3"
 serde_json = "1"

@@ -30,7 +30,11 @@ use herdr_client_lib::{
     transport::HcConfig,
     view::View,
 };
-use ratatui::{Terminal, backend::CrosstermBackend, layout::Rect};
+use ratatui::{
+    Terminal,
+    backend::{Backend, CrosstermBackend},
+    layout::Rect,
+};
 use serde_json::{Value, json};
 use std::{
     collections::{BTreeMap, HashMap, HashSet},
@@ -1282,7 +1286,7 @@ pub async fn run(
                     drop(events);
                     let edited = Host::suspend(|| crate::scrollback::edit(&text))?;
                     events = EventStream::new();
-                    screen.clear()?;
+                    screen.backend_mut().clear()?;
                     app.presented = Default::default();
                     app.presented_cursor = None;
                     if let Err(error) = edited {

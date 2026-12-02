@@ -113,6 +113,37 @@ mod tests {
     use super::*;
 
     #[test]
+    #[cfg(unix)]
+    fn emoji_presentation_retains_the_following_cell() {
+        use ratatui::backend::{Backend, CrosstermBackend};
+
+        let area = Rect::new(0, 0, 8, 1);
+        let mut source = vt::Vt::new(area.width, area.height);
+        let mut host = vt::Vt::new(area.width, area.height);
+        source.write(b"\x1b[?2027hABC");
+        host.write(b"\x1b[?2027h");
+        let mut previous = Buffer::empty(area);
+
+        for (input, expected) in [
+            ("", "ABC"),
+            ("\r⌨️", "⌨️C"),
+            ("\r界", "界C"),
+            ("\rxy", "xyC"),
+        ] {
+            source.write(input.as_bytes());
+            let mut next = Buffer::empty(area);
+            row(&mut next, area, 0, &source.frame().rows[0], None);
+
+            let mut output = Vec::new();
+            let mut backend = CrosstermBackend::new(&mut output);
+            backend.draw(previous.diff_iter(&next)).unwrap();
+            host.write(&output);
+            assert_eq!(host.text().trim_end(), expected);
+            previous = next;
+        }
+    }
+
+    #[test]
     fn search_highlights_distinguish_the_current_match_and_explicit_selection() {
         let area = Rect::new(0, 0, 20, 4);
         let palette = Palette::default();
